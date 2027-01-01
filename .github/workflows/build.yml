@@ -1,41 +1,34 @@
-name: Build Android APK
+[app]
+title = LG IR PIN Tester
+package.name = lgirpintester
+package.domain = org.example
 
-on:
-  push:
-    branches: [ main ]
-  workflow_dispatch: {}
+source.dir = .
+source.include_exts = py,png,jpg,kv,atlas
 
-jobs:
-  build:
-    runs-on: ubuntu-22.04
-    steps:
-      - name: Check out the repo
-        uses: actions/checkout@v4
+version = 0.1
+requirements = python3,kivy,pyjnius
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.10"
+orientation = portrait
+fullscreen = 0
 
-      - name: Install system dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            git zip unzip openjdk-17-jdk autoconf libtool pkg-config \
-            zlib1g-dev libncurses5-dev libncursesw5-dev cmake \
-            libffi-dev libssl-dev build-essential ccache
+# ConsumerIrManager requires an IR blaster AND this permission.
+android.permissions = TRANSMIT_IR
 
-      - name: Install Buildozer
-        run: |
-          pip install --upgrade pip
-          pip install buildozer cython virtualenv
+# IR blaster is an optional hardware feature on most devices; don't
+# hard-require it at install time.
+android.add_uses_feature = android.hardware.consumerir:false
 
-      - name: Build APK
-        run: |
-          yes | buildozer -v android debug
+android.api = 33
+android.minapi = 21
+android.archs = arm64-v8a, armeabi-v7a
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: lg-ir-pin-tester-apk
-          path: bin/*.apk
+# Pin a known-stable build-tools version. Without this, buildozer can
+# auto-select the newest available version, which is sometimes an
+# unstable release candidate (e.g. "38.0.0rc2") that sdkmanager fails
+# to install non-interactively.
+android.build_tools_version = 34.0.0
+
+[buildozer]
+log_level = 2
+warn_on_root = 1
