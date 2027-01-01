@@ -23,6 +23,12 @@ android.api = 33
 android.minapi = 21
 android.archs = arm64-v8a, armeabi-v7a
 
+# Pin a known-stable build-tools version. Without this, buildozer can
+# auto-select the newest available version, which is sometimes an
+# unstable release candidate (e.g. "38.0.0rc2") that sdkmanager fails
+# to install non-interactively.
+android.build_tools_version = 34.0.0
+
 [buildozer]
 log_level = 2
 warn_on_root = 1
